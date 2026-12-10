@@ -52,7 +52,7 @@
       "support": "mailto:support@milaboratories.com",
       "description": "Analyzes changes in cell type proportions across conditions using scCODA Bayesian analysis or fold change calculations.",
       "longDescription": "file:../docs/description.md",
-      "changelog": "file:../CHANGELOG.md",
+      "changelog": "file:CHANGELOG.md",
       "tags": [
         "RNA-seq",
         "downstream",

@@ -12,6 +12,9 @@ self.body(func(args) {
     // Replicates evaluation software execution
     replicatesEvaluation := exec.builder().
         software(assets.importSoftware("@platforma-open/milaboratories.compositional-analysis.replicates:evaluate-replicates")).
+        // flat: measured need does not grow with input
+        mem("1GiB").
+        cpu(1).
         addFile("metadata.csv", csvCovariates).
         arg("--metadata_csv").arg("metadata.csv").
         arg("--contrast_column").arg(string(contrastColumn)).
