@@ -32,6 +32,7 @@ self.body(func(args) {
         saveFile("counts_for_boxplot.csv").
         saveStdoutStream().
         cache(24 * 60 * 60 * 1000).
+        oomRetry().
         run()
 
     // Get result files

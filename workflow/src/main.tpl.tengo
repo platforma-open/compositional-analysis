@@ -166,7 +166,7 @@ wf.body(func(args) {
 		clusterColumn: clusterColumn,
 		contrastColumn: contrastColumn,
 		baseline: baseline,
-		mem: "32GiB",
+		mem: "8GiB", // flat: measured need does not grow with input
 		cpu: 1
 	})
 	
