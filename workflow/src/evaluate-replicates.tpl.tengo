@@ -22,6 +22,7 @@ self.body(func(args) {
         saveFile("analysis_method.txt").
         saveFileContent("analysis_method.txt").
         cache(24 * 60 * 60 * 1000).
+        oomRetry().
         run()
 
     // Get analysis method
