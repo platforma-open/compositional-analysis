@@ -34,6 +34,8 @@ self.body(func(args) {
         saveFile("counts_for_boxplot.csv").
         saveStdoutStream().
         cache(24 * 60 * 60 * 1000)
+    // Without OOM reporting, oomRetry() starts with the largest retry
+    // allocation. Keep the original request on unsupported queues.
     if execLimits.oomFallbacksSupported(execConstants.HEAVY_QUEUE) {
         builder.oomRetry()
     }
