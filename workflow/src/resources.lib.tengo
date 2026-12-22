@@ -13,6 +13,6 @@ configure := func(cmd, mem, supportsOOM) {
 
 export {
     // scCODA memory depends on both sample count and the number of cell types.
-    analysis: func(cmd, supportsOOM) { return configure(cmd, "32GiB", supportsOOM) },
+    analysis: func(cmd, supportsOOM) { return configure(cmd, "48GiB", supportsOOM) },
     replicates: func(cmd, supportsOOM) { return configure(cmd, "1GiB", supportsOOM) }
 }

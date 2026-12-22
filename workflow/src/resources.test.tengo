@@ -28,5 +28,5 @@ check := func(configure, gib) {
     }
 }
 
-TestAnalysisRequest := func() { check(resources.analysis, 32) }
+TestAnalysisRequest := func() { check(resources.analysis, 48) }
 TestReplicatesRequest := func() { check(resources.replicates, 1) }
