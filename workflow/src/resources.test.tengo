@@ -1,15 +1,32 @@
 test := import("@platforma-sdk/workflow-tengo:test")
+exec := import("@platforma-sdk/workflow-tengo:exec")
+fallback := import("@platforma-sdk/workflow-tengo:exec.fallback")
+units := import("@platforma-sdk/workflow-tengo:units")
 resources := import(":resources")
 
-TestMemoryAndRetries := func() {
-    check := func(mem, expected) {
-        cmd := resources.builder(mem, false)
-        test.isEqual(expected, cmd._ramRequest())
-        test.isTrue(is_undefined(cmd._fallbackEntries()), "keep the initial request")
-        retry := resources.builder(mem, true)
-        test.isEqual(expected, retry._ramRequest())
-        test.isEqual("oomRetry1", retry._fallbackEntries().OOM[0].name)
+check := func(configure, gib) {
+    for enabled in [false, true] {
+        cmd := exec.builder()
+        // Capture the CPU request before forwarding it to the actual SDK builder.
+        apply := cmd.resources
+        request := undefined
+        cmd.resources = func(spec) {
+            request = spec
+            return apply(spec)
+        }
+        cmd = configure(cmd, func(queue) {
+            test.isEqual("heavy", queue)
+            return enabled
+        })
+        test.isEqual("heavy", request.queue)
+        test.isEqual(1, request.onCPU.cpu)
+        for i, factor in (enabled ? [1, 2, 4] : [1]) {
+            if i > 0 { cmd = cmd._fallbackEntries().OOM[0].builder }
+            test.isEqual(gib * factor * units.GiB, fallback.ramBytes(cmd._ramRequest()))
+        }
+        test.isTrue(is_undefined(cmd._fallbackEntries()), "no additional retries")
     }
-    check(resources.analysis, "32GiB")
-    check(resources.replicates, "1GiB")
 }
+
+TestAnalysisRequest := func() { check(resources.analysis, 32) }
+TestReplicatesRequest := func() { check(resources.replicates, 1) }
