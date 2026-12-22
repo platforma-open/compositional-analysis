@@ -165,9 +165,7 @@ wf.body(func(args) {
 		csvClusters: csvClusters,
 		clusterColumn: clusterColumn,
 		contrastColumn: contrastColumn,
-		baseline: baseline,
-		mem: "8GiB", // flat: measured need does not grow with input
-		cpu: 1
+		baseline: baseline
 	})
 	
 	// Import results back as PFrames - always include both columns

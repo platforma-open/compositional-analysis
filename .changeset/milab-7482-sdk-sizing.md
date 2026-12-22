@@ -6,6 +6,6 @@
 "@platforma-open/milaboratories.compositional-analysis.kind": patch
 ---
 
-- The scCODA analysis asks for 8 GiB of memory instead of 32 GiB, and the replicates check asks for 1 GiB, so runs start sooner on busy or smaller machines
+- The replicates check requests 1 GiB of memory and one CPU. The scCODA analysis keeps its 32 GiB request.
 - On supported queues, the analysis and replicates check each retry up to twice after running out of memory, doubling the request each time
 - Small bug fixes and improvements

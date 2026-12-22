@@ -1,0 +1,14 @@
+exec := import("@platforma-sdk/workflow-tengo:exec")
+
+builder := func(mem, canRetry) {
+    cmd := exec.builder().mem(mem).cpu(1)
+    // Without OOM reporting, oomRetry() starts with the largest retry
+    // allocation. Keep the original request on unsupported queues.
+    if canRetry {
+        cmd.oomRetry()
+    }
+    return cmd
+}
+
+// scCODA memory depends on both sample count and the number of cell types.
+export { builder: builder, analysis: "32GiB", replicates: "1GiB" }

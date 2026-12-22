@@ -1,0 +1,15 @@
+test := import("@platforma-sdk/workflow-tengo:test")
+resources := import(":resources")
+
+TestMemoryAndRetries := func() {
+    check := func(mem, expected) {
+        cmd := resources.builder(mem, false)
+        test.isEqual(expected, cmd._ramRequest())
+        test.isTrue(is_undefined(cmd._fallbackEntries()), "keep the initial request")
+        retry := resources.builder(mem, true)
+        test.isEqual(expected, retry._ramRequest())
+        test.isEqual("oomRetry1", retry._fallbackEntries().OOM[0].name)
+    }
+    check(resources.analysis, "32GiB")
+    check(resources.replicates, "1GiB")
+}
