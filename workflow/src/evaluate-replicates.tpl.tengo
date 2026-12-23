@@ -1,4 +1,6 @@
 self := import("@platforma-sdk/workflow-tengo:tpl")
+resources := import(":resources")
+execLimits := import("@platforma-sdk/workflow-tengo:exec.limits")
 exec := import("@platforma-sdk/workflow-tengo:exec")
 assets := import("@platforma-sdk/workflow-tengo:assets")
 
@@ -10,7 +12,7 @@ self.body(func(args) {
     contrastColumn := args.contrastColumn
 
     // Replicates evaluation software execution
-    replicatesEvaluation := exec.builder().
+    replicatesEvaluation := resources.replicates(exec.builder(), execLimits.oomFallbacksSupported).
         software(assets.importSoftware("@platforma-open/milaboratories.compositional-analysis.replicates:evaluate-replicates")).
         addFile("metadata.csv", csvCovariates).
         arg("--metadata_csv").arg("metadata.csv").

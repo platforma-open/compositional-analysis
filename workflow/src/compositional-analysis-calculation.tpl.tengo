@@ -1,4 +1,6 @@
 self := import("@platforma-sdk/workflow-tengo:tpl")
+resources := import(":resources")
+execLimits := import("@platforma-sdk/workflow-tengo:exec.limits")
 exec := import("@platforma-sdk/workflow-tengo:exec")
 assets := import("@platforma-sdk/workflow-tengo:assets")
 
@@ -11,14 +13,10 @@ self.body(func(args) {
     clusterColumn := args.clusterColumn
     contrastColumn := args.contrastColumn
     baseline := args.baseline
-    mem := args.mem
-    cpu := args.cpu
 
     // Compositional analysis software execution
-    compositionalAnalysis := exec.builder().
+    compositionalAnalysis := resources.analysis(exec.builder(), execLimits.oomFallbacksSupported).
         software(assets.importSoftware("@platforma-open/milaboratories.compositional-analysis.sccoda:run-compositional-analysis")).
-        mem(mem).
-        cpu(cpu).
         addFile("metadata.csv", csvCovariates).
         addFile("clusters.csv", csvClusters).
         arg("--metadata_csv").arg("metadata.csv").

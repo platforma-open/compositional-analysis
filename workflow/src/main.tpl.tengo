@@ -1,3 +1,4 @@
+conversion := import(":conversion")
 wf := import("@platforma-sdk/workflow-tengo:workflow")
 assets := import("@platforma-sdk/workflow-tengo:assets")
 render := import("@platforma-sdk/workflow-tengo:render")
@@ -80,11 +81,10 @@ wf.body(func(args) {
 	// has one row per cell; the covariates and the result tables are much smaller.
 	// The Python tools run in the sccoda runenv, which ships no Parquet reader,
 	// so the exchange stays CSV.
-	convMem := "16GiB" // @TODO: set based on the size of the input
-	convCpu := 1 // @TODO: set based on the size of the input
+	conv := conversion.options(1, 16)
 
 	// Export covariates data to CSV file, for the replicates evaluation and the analysis
-	csvCovariates := xsv.exportFrame(covariates, "csv", {}, { mem: convMem, cpu: convCpu })
+	csvCovariates := conversion.exportFrame(covariates, "csv", conv)
 	
 	// Run replicates evaluation to determine analysis method
 	replicatesEvaluationRender := render.create(evaluateReplicatesTpl, {
@@ -157,7 +157,7 @@ wf.body(func(args) {
 	}
 	
 	// Export the cluster annotation to CSV file for the analysis software
-	csvClusters := xsv.exportFrame([clusterAnnotation], "csv", {}, { mem: convMem, cpu: convCpu })
+	csvClusters := conversion.exportFrame([clusterAnnotation], "csv", conv)
 	
 	// Run compositional analysis
 	compositionalAnalysisRender := render.create(compositionalAnalysisTpl, {
@@ -165,20 +165,18 @@ wf.body(func(args) {
 		csvClusters: csvClusters,
 		clusterColumn: clusterColumn,
 		contrastColumn: contrastColumn,
-		baseline: baseline,
-		mem: "32GiB",
-		cpu: 1
+		baseline: baseline
 	})
 	
 	// Import results back as PFrames - always include both columns
 	resultsImportParams := pfResultsConv.getColumns(blockId)
-	resultsPf := xsv.importFile(compositionalAnalysisRender.output("resultsCsv"), "csv", resultsImportParams, { mem: convMem, cpu: convCpu })
+	resultsPf := xsv.importFile(compositionalAnalysisRender.output("resultsCsv"), "csv", resultsImportParams, conv)
 	
 	boxplotImportParams := pfBoxplotConv.getColumns(blockId, inputSpec)
-	boxplotPf := xsv.importFile(compositionalAnalysisRender.output("boxplotCsv"), "csv", boxplotImportParams, { mem: convMem, cpu: convCpu })
+	boxplotPf := xsv.importFile(compositionalAnalysisRender.output("boxplotCsv"), "csv", boxplotImportParams, conv)
 	
 	stackedBarImportParams := pfStackedBarConv.getColumns(blockId, inputSpec)
-	stackedBarPf := xsv.importFile(compositionalAnalysisRender.output("stackedBarCsv"), "csv", stackedBarImportParams, { mem: convMem, cpu: convCpu })
+	stackedBarPf := xsv.importFile(compositionalAnalysisRender.output("stackedBarCsv"), "csv", stackedBarImportParams, conv)
 	
 	// Create informative label with baseline parameter
 	baselineStr := string(baseline)

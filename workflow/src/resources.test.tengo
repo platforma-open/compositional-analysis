@@ -1,0 +1,32 @@
+test := import("@platforma-sdk/workflow-tengo:test")
+exec := import("@platforma-sdk/workflow-tengo:exec")
+fallback := import("@platforma-sdk/workflow-tengo:exec.fallback")
+units := import("@platforma-sdk/workflow-tengo:units")
+resources := import(":resources")
+
+check := func(configure, gib) {
+    for enabled in [false, true] {
+        cmd := exec.builder()
+        // Capture the CPU request before forwarding it to the actual SDK builder.
+        apply := cmd.resources
+        request := undefined
+        cmd.resources = func(spec) {
+            request = spec
+            return apply(spec)
+        }
+        cmd = configure(cmd, func(queue) {
+            test.isEqual("heavy", queue)
+            return enabled
+        })
+        test.isEqual("heavy", request.queue)
+        test.isEqual(1, request.onCPU.cpu)
+        for i, factor in (enabled ? [1, 2, 4] : [1]) {
+            if i > 0 { cmd = cmd._fallbackEntries().OOM[0].builder }
+            test.isEqual(gib * factor * units.GiB, fallback.ramBytes(cmd._ramRequest()))
+        }
+        test.isTrue(is_undefined(cmd._fallbackEntries()), "no additional retries")
+    }
+}
+
+TestAnalysisRequest := func() { check(resources.analysis, 48) }
+TestReplicatesRequest := func() { check(resources.replicates, 1) }
